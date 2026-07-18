@@ -1,0 +1,163 @@
+We need a form of standardization in code that is why 
+we use docker.
+
+Docker encapsulate everything that is needed to run 
+an applicatio and put then in a container, so it can 
+be run anywhere.
+
+Generally we have multiple websited deployed on the 
+same server, docker provide isolated env for each 
+application.
+
+Provide Scalability to handle the load by scaling it 
+horizontally by running multiple container instance, 
+allowing for quick and efficient scaling.
+
+----------------------------------------------------------------------------
+Module 1 — Why Docker Exists
+
+Before Docker, software deployment was painful.
+
+Imagine you're building a FastAPI application.
+
+Your machine has
+
+Python 3.12
+FastAPI
+Uvicorn
+NumPy
+Pandas
+PostgreSQL
+
+It works perfectly.
+
+You send it to your friend.
+He runs
+
+python main.py
+
+Instead of working...
+
+ModuleNotFoundError:
+No module named fastapi
+
+He installs FastAPI.
+
+Now
+
+NumPy version mismatch
+
+He fixes NumPy.
+
+Then
+
+Python 3.11 required
+
+He installs Python.
+
+Then
+
+PostgreSQL connection failed
+
+Then
+
+Operating System incompatible
+
+You've probably seen this kind of issue:
+
+"It works on my machine."
+
+This was one of the biggest software deployment problems.
+
+-----------------------------------------------------------------------
+
+Docker's Idea
+Instead of sending
+Source Code
+
+Docker says
+
+I'll package everything needed to run the application.
+Think of it like shipping the entire kitchen, not just the recipe.
+
+Docker packages:
+Application
++
+Python
++
+Libraries
++
+Dependencies
++
+Configurations
+
+into one package.
+That package is called an Image.
+
+
+--------------------------------------------------
+Analogy — Lunch Box
+Without Docker
+You send
+
+Rice
+Vegetables
+Plate
+Spoon
+
+Separately.
+
+Something might be missing.
+
+With Docker
+Everything comes inside one lunch box.
+Open.
+Eat.
+No setup.
+--------------------------------------------------------------------
+
+Virtual Machine
+
+A Virtual Machine contains:
+
+Application
+Python
+Libraries
+Operating System
+Kernel
+
+Every VM has its own operating system.
+That makes it:
+
+Huge (5–20 GB)
+Slow to start (30–90 seconds)
+Memory hungry
+
+
+VS 
+
+Docker Container
+
+A Docker container contains only:
+
+Application
+Python
+Libraries
+Dependencies
+
+It shares the host operating system's kernel, instead of bringing its own.
+
+Benefits:
+Starts in seconds (often less than a second)
+Lightweight (MBs instead of GBs)
+Efficient CPU and RAM usage
+Many containers can run on one machine
+
+We'll explore this architecture in detail in the next module.
+
+Today's Takeaways
+Docker solves the "works on my machine" problem.
+A container packages an application and all its dependencies.
+Docker images are reusable templates.
+Containers are running instances of images.
+Containers are much lighter than virtual machines because they share the host OS kernel.

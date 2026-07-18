@@ -1,0 +1,137 @@
+Docker Engine
+
+The Docker Engine is the brain of Docker.
+It is always running in the background (as a service/daemon).
+It is responsible for:
+
+Downloading images
+Building images
+Creating containers
+Starting containers
+Stopping containers
+Removing containers
+Managing networks
+Managing volumes
+
+So when you type:
+docker run nginx
+the engine starts working.
+
+
+Docker Engine Architecture:
+
+                 User
+                   │
+                   ▼
+           Docker CLI (docker)
+                   │
+        REST API Request (HTTP)
+                   │
+                   ▼
+        Docker Engine (dockerd)
+          ┌────────┼────────┐
+          │        │        │
+     Image Mgmt  Network  Volume Mgmt
+          │
+          ▼
+      containerd
+          │
+          ▼
+         runc
+          │
+          ▼
+      Linux Kernel
+
+---------------------------------------------------------------------------
+
+Components of Docker Engine:
+
+1. Docker CLI
+The Docker CLI is the command-line tool you interact with.
+Example:
+docker run nginx
+docker build .
+docker ps
+docker images
+Its job is only to send requests to the Docker Engine.
+It doesn't create containers itself.
+
+2. Docker Daemon (dockerd) ⭐
+This is the core component of Docker Engine.
+It runs continuously in the background as a service.
+Its responsibilities include:
+
+Managing images
+Creating containers
+Starting/stopping containers
+Managing networks
+Managing volumes
+Handling communication with Docker Hub
+Exposing the Docker REST API
+
+When you type:
+docker run nginx
+the CLI sends this request to dockerd, which performs all the necessary work.
+
+3. Docker REST API
+The CLI and daemon communicate using a REST API.
+For example:
+
+Docker CLI
+     │
+HTTP Request
+     │
+     ▼
+Docker Daemon
+
+This means other applications (not just the Docker CLI) can control Docker by calling the API.
+For example:
+
+Docker Desktop
+VS Code Docker Extension
+CI/CD pipelines
+Jenkins
+GitHub Actions
+
+4. containerd
+containerd is the container runtime that Docker uses.
+Its responsibilities include:
+
+Image management
+Container lifecycle
+Container execution
+Storage management
+Snapshot management
+
+Instead of Docker directly creating containers, it delegates much of this work to containerd.
+Flow:
+dockerd
+    │
+    ▼
+containerd
+
+5. runc
+runc is the low-level runtime that actually creates the container.
+
+It:
+Creates namespaces
+Applies cgroups
+Sets up the filesystem
+Starts the container process
+
+Flow:
+dockerd
+     │
+containerd
+     │
+runc
+     │
+Linux Kernel
+
+Think of it this way:
+Docker Engine = Manager
+containerd = Supervisor
+runc = Worker
+
+
+------------------------------------------------------------------
