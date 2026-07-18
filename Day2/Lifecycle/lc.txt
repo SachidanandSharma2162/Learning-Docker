@@ -1,0 +1,312 @@
+Important Terminology
+Term	    Meaning
+Docker	    Platform to build, ship, and run containers
+Image	    Blueprint/template for a container
+Container	Running instance of an image
+Dockerfile	Recipe used to build an image
+Docker Hub	Public repository of Docker images
+Registry	Storage location for Docker images
+
+-----------------------------------------------------------
+
+The diagram shows two ways to get a Docker image.
+
+Method 1
+Registry (Docker Hub)
+        │
+      Pull
+        │
+      Image
+        │
+      Run
+        │
+    Container
+
+
+Method 2
+Dockerfile
+      │
+    Build
+      │
+    Image
+      │
+     Run
+      │
+  Container
+
+
+Everything in Docker revolves around three things:
+
+Dockerfile
+Image
+Container
+
+The registry is just a place to store images.
+
+
+--------------------------------------------------------------------------
+
+Part 1: Registry / Docker Hub
+
+On the left is
+
+Registry / Hub
+Think of it as GitHub, but instead of storing source code, it stores Docker images.
+
+Examples:
+
+Ubuntu image
+Python image
+Nginx image
+Redis image
+PostgreSQL image
+
+For example, Docker Hub already contains:
+
+python:3.12
+ubuntu:24.04
+nginx:latest
+mysql:8
+redis:7
+
+You didn't create these.
+
+--------------------------------------------------------------
+Pull
+
+Arrow:
+
+Registry
+   │
+ Pull
+   ▼
+ Image
+
+When you type
+docker pull nginx
+Docker downloads
+
+Registry
+      │
+      ▼
+nginx image
+
+and stores it on your machine.
+Notice carefully:
+It does NOT start nginx.
+It only downloads it.
+Think of it like downloading an installer.
+
+----------------------------------------------------------------------
+Image
+
+Now we have
+Image
+
+The diagram says Static Persisted Container Image
+
+Let's understand that sentence.
+
+Static Means Image never changes.
+
+Suppose
+python:3.12
+is downloaded.
+
+Running it doesn't modify the original image. It stays exactly the same.
+
+Persisted Means The image is stored permanently on disk. Even after restarting your laptop docker images will still show
+
+python
+ubuntu
+nginx
+
+until you remove them.
+
+-----------------------------------------------------------------
+Run
+
+Now comes
+
+Image
+   │
+ Run
+   ▼
+Container
+
+Suppose
+docker run nginx
+Docker does NOT run the image directly. Instead it creates
+
+Image
+      │
+Create writable layer
+      │
+      ▼
+Container
+
+Think of
+Image = Class
+Container = Object
+
+Exactly like OOP.
+class Car{};
+isn't a real car.
+
+When you do
+Car c1;
+Now you have an object.
+
+Similarly,
+
+Image is only a blueprint. Running it creates Container which is the real running application.
+
+-----------------------------------------------------------------------------------------
+Why can multiple containers use one image?
+
+Suppos
+Python Image
+You can create
+
+Python Image
+      │
+ ┌────┴─────┐
+ │          │
+ ▼          ▼
+Container1 Container2
+
+Both use the same image.
+Each has its own writable layer.
+This is why images are reusable.
+
+--------------------------------------------------------------------------------
+Dockerfile
+
+The Dockerfile is simply a recipe.
+
+Example
+
+FROM python:3.12
+WORKDIR /app
+COPY . .
+RUN pip install -r requirements.txt
+CMD ["python","app.py"]
+
+Notice
+This file doesn't contain your application. It contains instructions.
+Like
+
+Step 1
+Take Python
+
+Step 2
+Copy my code
+
+Step 3
+Install libraries
+
+Step 4
+Run app.py
+
+------------------------------------------------
+Build
+
+Dockerfile
+     │
+   Build
+     ▼
+Image
+
+Command
+docker build -t myapp .
+
+Docker reads every instruction.
+For example
+
+FROM python
+gets executed.
+Then
+COPY
+gets executed
+Then
+RUN
+gets executed.
+Finally
+Docker creates
+myapp image
+
+
+Again, the result is an Image. Not a running application.
+
+---------------------------------------------------------
+Run Again
+
+Exactly like before
+
+Image
+   │
+ Run
+   ▼
+Container
+
+Running
+docker run myapp
+
+creates myapp container. Now your application starts.
+-----------------------------------------------------------------
+Push
+
+The green arrow
+
+Image
+    │
+ Push
+    ▼
+Registry
+
+Suppose you created
+
+my-fastapi-app
+
+Only you have it. Your teammate doesn't. So you upload it.
+
+docker push sachidanand/my-fastapi-app:v1
+
+Now Docker Hub stores
+
+my-fastapi-app
+
+Anyone can download it. Then another developer can simply do
+
+docker pull sachidanand/my-fastapi-app:v1
+
+instead of building everything again. The Complete Lifecycle
+
+This is the entire Docker workflow:
+
+          Write Dockerfile
+                 │
+                 ▼
+         docker build
+                 │
+                 ▼
+              Image
+          (stored locally)
+           │           │
+           │           │
+ docker push      docker run
+           │           │
+           ▼           ▼
+     Docker Hub    Container
+           │
+           ▼
+ docker pull
+           │
+           ▼
+        Image
+           │
+           ▼
+     docker run
+           │
+           ▼
+       Container

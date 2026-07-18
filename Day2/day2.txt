@@ -1,0 +1,43 @@
+Dockerfile contains set of instructions that tells a 
+Docker Deamon how an image will be created.
+
+
+Images
+Images are templates used to create containers.
+
+Example:
+
+ubuntu:24.04
+python:3.12
+nginx:latest
+redis:8
+
+Images are:
+Read-only
+Layered
+Reusable
+
+The Docker Engine downloads, stores, and manages images.
+
+Containers
+A container is a running instance of an image.
+
+Example:
+
+Image
+  │
+  ▼
+Container
+
+Multiple containers can be created from the same image.
+
+Example:
+
+Python Image
+
+ ├── Container 1
+ ├── Container 2
+ └── Container 3
+
+Docker Hub is a public Docker Registry where a user 
+can store Images and downloads when needed.
