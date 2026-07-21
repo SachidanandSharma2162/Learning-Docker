@@ -164,3 +164,227 @@ Answer:
 COPY app.py /app/ copies only app.py.
 COPY . . copies the entire build context (except files excluded by .dockerignore) into the current working directory.
 
+====================================================================================================================================
+
+ADD
+Now let's discuss ADD.
+At first glance:
+ADD looks almost identical to: COPY
+
+Both move files into the image. But ADD has extra capabilities.
+
+COPY
+Purpose:
+Copy files from your machine into the image.
+
+Example:
+COPY app.py /app/
+Simple and predictable.
+
+ADD Can Extract Archives
+ADD Can Download URLs
+
+Why Professionals Prefer COPY
+Docker documentation recommendation: Use COPY unless you specifically need ADD features.
+
+Why?
+Because COPY is:
+
+✅ Simpler
+✅ More predictable
+✅ Easier to understand
+✅ Better for caching
+
+==================================================================================
+
+RUN (One of the Most Important Instructions)
+If FROM provides the base image, then RUN is what customizes that image.
+It lets you:
+
+Install software
+Install Python packages
+Create directories
+Update the OS
+Download files
+Execute shell commands
+
+Think of RUN as:
+"Execute this command while building the image."
+
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+RUN Creates a New Layer
+
+Installing Python Packages
+Most common example:
+RUN pip install fastapi uvicorn
+Now your image already contains:
+FastAPI
+Uvicorn
+Every container created from this image will have those packages available.
+
+Installing from requirements.txt:
+
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+RUN vs CMD
+This is one of the most common interview questions.
+RUN pip install fastapi
+CMD ["python", "app.py"]
+
+RUN
+Executes while building the image
+Changes the image
+Creates a new layer
+
+CMD
+
+Executes when the container starts
+Does not create a build layer
+Starts your application
+
+====================================================================================
+
+CMD
+
+CMD defines the default command that runs when a container starts.
+
+Think of it as: "When someone runs this image, start the application using this command."
+
+Example:
+
+CMD ["python", "app.py"]
+
+When you execute: docker run myapp
+
+Docker automatically runs: python app.py
+
+----------------------------------------------------------------
+RUN → Build Time
+CMD → Container Run Time
+
+JSON (Exec) Form vs Shell Form
+There are two ways to write CMD.
+Recommended: Exec Form
+CMD ["python", "app.py"]
+
+Docker directly runs: python app.py
+
+Advantages:
+
+Proper signal handling
+No intermediate shell
+Recommended for production
+Shell Form
+CMD python app.py
+
+Docker actually runs: /bin/sh -c "python app.py"
+
+This adds an extra shell process. For most applications, prefer the JSON (exec) form.
+
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+Only One CMD
+Suppose:
+CMD ["python", "app.py"]
+CMD ["python", "main.py"]
+
+Which one runs?
+CMD ["python", "main.py"]
+The last CMD wins.
+Docker ignores earlier CMD instructions.
+
+RUN vs CMD
+Feature	                                      RUN	CMD
+Executes during docker build	              ✅	  ❌
+Executes during docker run	                  ❌	  ✅
+Creates a new image layer	                  ✅	  No filesystem layer (stores image metadata)
+Installs software	                          ✅	  ❌
+Starts the application	                      ❌	  ✅
+Can be overridden with docker run arguments	  ❌	  ✅
+
+
+What is the difference between RUN and CMD?
+
+Best Answer:
+
+RUN executes commands during image creation and is 
+used to prepare the image, such as installing 
+packages or creating files. CMD specifies the default 
+command that runs when a container starts and can be 
+overridden by arguments passed to docker run.
+
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+Real ML Example
+
+Suppose you built an ML inference API.
+
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+CMD [
+    "uvicorn",
+    "app:app",
+    "--host",
+    "0.0.0.0",
+    "--port",
+    "8000"
+]
+
+When you run:
+docker run -p 8000:8000 ml-api
+Docker automatically starts your API server.
+
+
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+Docker overridden: docker run myapp python test.py
+
+==============================================================================
+
+What is ENTRYPOINT?
+
+ENTRYPOINT defines the main executable of a container.
+Meaning: "This container is designed to run this specific program."
+Example: ENTRYPOINT ["python"]
+Now when you run: docker run myimage app.py
+Docker executes: python app.py
+The argument app.py is added to the ENTRYPOINT.
+
+Dockerfile:
+ENTRYPOINT ["python"]
+Run: docker run myapp app.py
+Result: python app.py
+Now:
+docker run myapp test.py
+Result:python test.py
+
+The base command stays fixed.
+
+Combining CMD + ENTRYPOINT
+This is the most common professional pattern.
+Example:
+ENTRYPOINT ["python"]
+CMD ["app.py"]
+Think:
+ENTRYPOINT = fixed command
+CMD = default argument
+
+Normal run:
+docker run myimage
+Executes:
+python app.py
+
+What is the difference between CMD and ENTRYPOINT?
+
+Good answer:
+CMD provides a default command that can be overridden 
+when running a container. ENTRYPOINT defines the main 
+executable that always runs, while arguments passed 
+during docker run are appended to it.
+
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
