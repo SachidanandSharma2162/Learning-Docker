@@ -1,0 +1,166 @@
+What is WORKDIR?
+WORKDIR sets the current working directory inside the container.
+It is equivalent to the Linux command:
+
+cd /app
+
+
+Without WORKDIR, Your file is placed in the root directory. This works, but it is messy.
+
+WORKDIR Internally
+When Docker sees: WORKDIR /app
+it does:
+Create directory /app if it doesn't exist
+        ↓
+Set /app as current directory
+        ↓
+All following commands run inside /app
+
+==============================================================================
+Multiple WORKDIR
+You can change directories:
+
+WORKDIR /app
+WORKDIR backend
+WORKDIR api
+
+Final location:
+/app/backend/ap
+Docker combines paths.
+
+Interview Question
+
+Why do we use WORKDIR instead of: RUN cd /app
+Answer:
+
+WORKDIR permanently sets the working directory for 
+all subsequent Dockerfile instructions, while 
+RUN cd only affects that single RUN layer.
+
+
+
+What does this instruction do?
+WORKDIR /app
+Creates and switches to /app inside the container
+
+WORKDIR /app
+RUN pip install flask
+WORKDIR permanently changes the working directory for all subsequent instructions.
+
+==================================================================================================
+
+COPY
+
+This is one of the most frequently used Dockerfile instructions.
+Without COPY, your Docker image would contain Python—but none of your project files.
+
+What COPY Does
+COPY transfers files from your host machine (your laptop) into the Docker image.
+
+Your Laptop
+│
+├── main.py
+├── requirements.txt
+└── model.pkl
+
+        │
+
+        ▼
+Docker Image
+
+/app
+
+
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+Syntax
+COPY <source> <destination>
+General format:
+COPY source destination
+
+Example 1
+COPY app.py /app/
+Meaning:
+Host
+app.py
+      │
+      ▼
+Container
+/app/app.py
+
+Example 2
+Suppose:
+WORKDIR /app
+COPY app.py .
+Notice the ..
+. means:
+Current working directory
+Since:
+WORKDIR /app
+Current directory is:
+/app
+So Docker copies:
+app.py
+↓
+/app/app.py
+
+Example 3
+Copy an entire folder
+COPY model /app/model
+Result:
+/app
+├── model
+│     ├── model.pkl
+│     └── config.json
+
+Example 4
+Copy everything
+This is the most common instruction.
+COPY . .
+Read it as:
+COPY
+Current Folder
+↓
+Current Working Directory
+Suppose your project is:
+
+project/
+├── app.py
+├── requirements.txt
+├── Dockerfile
+└── model.pkl
+
+After:
+WORKDIR /app
+COPY . .
+Container becomes:
+
+/app
+├── app.py
+├── requirements.txt
+├── Dockerfile
+└── model.pkl
+
+Everything gets copied.
+
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+Professionals write:
+
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+
+Why?
+
+Because application code changes much more often 
+than dependencies. This lets Docker reuse the cached 
+dependency installation layer.
+
+Q: What is the difference between these two instructions?
+COPY app.py /app/
+and
+COPY . .
+
+Answer:
+COPY app.py /app/ copies only app.py.
+COPY . . copies the entire build context (except files excluded by .dockerignore) into the current working directory.
+
