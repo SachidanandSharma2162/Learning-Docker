@@ -1,0 +1,100 @@
+This is a well-structured Dockerfile and follows Docker best practices better than copying the entire project before installing dependencies. Let's review it line by line.
+
+# Step 1
+# Download Python image
+FROM python:3.12
+
+✅ Uses the official Python 3.12 image.
+
+# Step 2
+# Create /app
+WORKDIR /app
+
+✅ Sets the working directory inside the container.
+
+If /app doesn't exist, Docker creates it automatically.
+
+# Step 3
+# Copy requirements.txt
+COPY requirements.txt .
+
+✅ Excellent.
+
+Only copying requirements.txt first allows Docker to cache the dependency installation layer.
+
+# Step 4
+# Install dependencies
+RUN pip install -r requirements.txt
+
+✅ Works correctly.
+
+Even better:
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+--no-cache-dir reduces the final image size.
+
+# Step 5
+# Copy project files
+COPY . .
+
+✅ Correct.
+
+Now the rest of the application is copied.
+
+If only your source code changes, Docker will reuse the cached dependency layer.
+
+# Step 6
+# Port Expose
+EXPOSE 8000
+
+✅ Correct.
+
+Remember:
+
+EXPOSE is documentation.
+It does not actually publish the port.
+You still need:
+docker run -p 8000:8000 image_name
+# Step 6
+# Entrypoint
+ENTRYPOINT ["python"]
+
+✅ Correct.
+
+This makes python the executable.
+
+# Step 7
+# Store startup command
+CMD ["app.py"]
+
+Docker combines these as:
+
+python app.py
+Final command executed
+
+Docker internally runs:
+
+python app.py
+Why ENTRYPOINT + CMD?
+
+Instead of
+
+CMD ["python", "app.py"]
+
+you split it into:
+
+ENTRYPOINT ["python"]
+CMD ["app.py"]
+
+This makes it easier to override only the script at runtime.
+
+Example:
+
+docker run myimage test.py
+
+Docker executes:
+
+python test.py
+
+because only CMD is replaced while ENTRYPOINT remains.

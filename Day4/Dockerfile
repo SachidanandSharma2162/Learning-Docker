@@ -12,16 +12,20 @@ COPY requirements.txt .
 
 # Step 4
 # Install dependencies
-RUN pip install -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
 # Step 5
 # Copy project files
 COPY . .
 
-# Step 5
+# Step 6
+# Port Expose
+EXPOSE 8000
+
+# Step 6
 # Entrypoint
 ENTRYPOINT ["python"]
 
-# Step 6
+# Step 7
 # Store startup command
 CMD ["app.py"]
