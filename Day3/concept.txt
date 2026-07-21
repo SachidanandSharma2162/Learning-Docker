@@ -1,0 +1,135 @@
+The Dockerfile is:
+
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+FROM python:3.12
+
+COPY . .
+
+RUN pip install -r requirements.txt
+
+CMD ["python", "app.py"]
+
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+Suppose you change only:
+
+app.py
+
+and then run:
+
+docker build -t myapp .
+Step 1: FROM
+FROM python:3.12
+
+Did it change?
+
+❌ No
+
+➡️ Docker uses the cached layer.
+
+Step 2: COPY . .
+COPY . .
+
+Did it change?
+
+✅ Yes, because app.py is part of . (the current directory).
+
+Docker rebuilds this layer.
+
+Step 3: RUN
+RUN pip install -r requirements.txt
+
+This layer depends on the previous COPY . . layer.
+
+Since the previous layer changed, Docker cannot use the cached RUN layer.
+
+It executes:
+
+pip install -r requirements.txt
+
+again.
+
+Step 4: CMD
+CMD ["python", "app.py"]
+
+CMD is applied again as part of building the new image metadata. It doesn't execute python app.py, but Docker processes this instruction again for the rebuilt image.
+
+So the rebuild looks like this:
+FROM        ✅ Cached
+
+COPY . .    🔄 Rebuilt
+
+RUN         🔄 Rebuilt
+
+CMD         🔄 Applied to the new image
+
+
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+This is Why We Write Dockerfiles Like This
+
+Insteadof:
+
+FROM python:3.12
+
+COPY . .
+
+RUN pip install -r requirements.txt
+
+Professionals write:
+
+FROM python:3.12
+
+COPY requirements.txt .
+
+RUN pip install -r requirements.txt
+
+COPY . .
+
+Now suppose only app.py changes.
+
+The build becomes:
+
+FROM                    ✅ Cached
+
+COPY requirements.txt   ✅ Cached
+
+RUN pip install         ✅ Cached
+
+COPY . .                🔄 Rebuilt
+
+CMD                     🔄 Applied
+
+Notice something important:
+
+🚀 pip install is NOT executed again.
+
+This is why professional Dockerfiles are much faster.
+
+
+'''
+Golden Rule of Docker Cache
+
+If a layer changes, every layer after it must be rebuilt.
+
+'''
+
+
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+A very common interview question is:
+
+Why do we write Dockerfiles like this?
+
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+
+Answer:
+
+Because requirements.txt changes much less frequently 
+than application code. By copying it first and 
+installing dependencies before copying the rest of 
+the source code, Docker can reuse the cached 
+dependency layer. This avoids reinstalling all 
+Python packages every time you change a single 
+source file, making builds much faster.

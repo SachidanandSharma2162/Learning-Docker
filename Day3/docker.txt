@@ -1,0 +1,88 @@
+Important Distinction
+
+Many beginners think:
+
+Dockerfile runs the application.
+
+❌ Incorrect.
+
+The Dockerfile only describes how to build the image.
+
+The application runs later, when you execute:
+
+docker run myapp
+
+
+
+Dockerfile → Blueprint
+Image → Finished house
+Container → People living in the house
+
+-------------------------------------------------------------------------------
+
+What is a Layer?
+
+Every instruction in a Dockerfile creates a new read-only layer (with a few metadata-only exceptions we'll discuss later).
+
+Consider this Dockerfile:
+
+FROM python:3.12
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install -r requirements.txt
+
+COPY . .
+
+CMD ["python", "app.py"]
+
+Docker doesn't create one big image.
+
+It builds it layer by layer.
+
+Layer 6  CMD ["python","app.py"]
+───────────────────────────────
+
+Layer 5  COPY . .
+───────────────────────────────
+
+Layer 4  RUN pip install ...
+───────────────────────────────
+
+Layer 3  COPY requirements.txt
+───────────────────────────────
+
+Layer 2  WORKDIR /app
+───────────────────────────────
+
+Layer 1  FROM python:3.12
+
+All these layers together become the final image.
+
+------------------------------------------------------------------------------
+
+Good Dockerfile
+Layer 1 Python
+↓
+Layer 2 requirements.txt
+↓
+Layer 3 pip install
+↓
+Layer 4 application
+
+Change one file:
+Only Layer 4 rebuilds, huge time savings.
+
+Layers are Read-Only
+Layers are Shared
+
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+Key Takeaways
+Every Dockerfile instruction creates a new image layer (conceptually; some instructions mainly affect metadata).
+Layers are read-only and reusable.
+Docker caches layers to avoid rebuilding unchanged steps.
+Put rarely changing steps (like dependency installation) before frequently changing steps (like copying application code).
+A container adds a writable layer on top of the image.

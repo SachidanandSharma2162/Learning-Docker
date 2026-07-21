@@ -1,0 +1,29 @@
+Docker Commands:
+
+docker --version
+docker info
+docker --help
+docker images
+docker pull hello-world
+
+docker run hello-world
+docker build -t sachi2162/patientapp
+docker run -p 8501:8000 sachi2162/patientapp 
+
+docker ps: for listing the running containers
+docker ps -a: listing all containers
+
+docker stop <container_id>
+docker stop happy_brown
+
+docker start <container_id>
+docker restart <container_id>
+docker logs <container_name>
+
+docker inspect stoic_goldberg: returns a JSON
+
+docker rm: removes the container
+docker rmi nginx: removes image
+
+docker system prune: remove erverything unused
+docker system prune -a

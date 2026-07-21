@@ -1,0 +1,182 @@
+FROM
+
+Every Dockerfile must start with a FROM instruction 
+(except in a few advanced cases like FROM scratch).
+Without FROM, Docker has no idea where to start. 
+Every image starts from another image. That starting 
+image is called the base image.
+
+FROM python:3.12
+
+Here,
+
+python → image name
+3.12 → tag (version)
+
+Image Hierarchy: Images are built on top of other images.
+
+Example:
+
+Ubuntu Image
+      │
+      ▼
+Python Image
+      │
+      ▼
+Your FastAPI Image
+
+So your image contains:
+
+Ubuntu
++
+Python
++
+Your Code
+
+
+Docker Hub
+
+Where does Docker get python:3.12?
+From Docker Hub, Docker's default public image registry.
+When you run:
+
+FROM python:3.12
+
+Docker checks:
+Is the image already available locally?
+If not, download it from Docker Hub.
+
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+What is a Tag?
+
+A tag specifies the version of the image.
+
+Example:
+
+FROM python:3.10
+
+means
+
+Python 3.10
+
+Whereas:
+
+FROM python:3.12
+
+means
+
+Python 3.12
+
+Different versions may include different language features or library compatibility.
+
+What Happens If You Omit the Tag?
+FROM python
+
+Docker assumes:
+
+FROM python:latest
+
+
+Popular Python Base Images
+
+There are several variants.
+
+1. Full Image
+FROM python:3.12
+
+Contains many packages and tools.
+
+Pros:
+
+Easy to use
+Fewer missing dependencies
+
+Cons:
+
+Larger image size
+2. Slim Image
+FROM python:3.12-slim
+
+Much smaller.
+
+Pros:
+
+Faster downloads
+Smaller deployments
+
+Cons:
+
+Some OS packages are missing
+
+This is a common choice for production web applications.
+
+3. Alpine Image
+FROM python:3.12-alpine
+
+Very small.
+
+Pros:
+
+Tiny image size
+
+Cons:
+
+Some Python packages with compiled extensions can be harder to install because Alpine uses the musl C library instead of glibc.
+
+It's great for some use cases, but not always the easiest choice for Python applications.
+
+Size Comparison (Approximate)
+Image	           Typical Size	  Best For
+python:3.12	        ~1 GB	      Learning, development
+python:3.12-slim	~150–250 MB	  Most production Python apps
+python:3.12-alpine	~50–80 MB	  Specialized lightweight deployments
+
+The exact sizes change over time, but the relative differences are similar.
+
+Which Should You Use?
+Learning
+FROM python:3.12
+
+Simple and beginner-friendly.
+
+FastAPI Projects
+FROM python:3.12-slim
+
+A very common choice.
+
+AI / ML Projects
+
+Usually:
+
+FROM python:3.12
+
+or sometimes an official framework image (for example, one that already includes PyTorch or TensorFlow) because ML libraries often require additional native dependencies.
+
+Build Process
+
+When Docker sees:
+
+FROM python:3.12
+
+it does:
+
+Search Local Images
+        │
+Image Found?
+      /   \
+    Yes    No
+     │      │
+Use Local   Download from Docker Hub
+     │      │
+     └──────┘
+          │
+          ▼
+Continue Building
+
+
+FROM specifies the base image that Docker should use 
+to build a new image. It provides the operating 
+system and runtime environment (such as Python) on 
+top of which the remaining Dockerfile instructions 
+are applied.
