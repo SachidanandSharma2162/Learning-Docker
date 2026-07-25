@@ -1,0 +1,309 @@
+EXPOSE
+
+EXPOSE documents which port the application listens on inside the container.
+Example:
+EXPOSE 8000
+Meaning: "My application inside this container uses port 8000."
+
+Container Port vs Host Port
+Suppose your FastAPI application runs inside Docker:
+Container
+FastAPI
+   |
+   |
+Port 8000
+
+Your laptop:
+
+Host Machine
+Browser
+   |
+   |
+Port 8000
+
+They are isolated. You need port mapping.
+
+docker run -p 8000:8000 myapi
+-p host_port:container_port
+
+Real ML Deployment Example
+Suppose:
+
+Model API
+    |
+FastAPI
+    |
+Port 8000
+
+Dockerfile:
+EXPOSE 8000
+Run:
+docker run -p 8080:8000 ml-model
+
+Now:
+User
+ |
+localhost:8080
+       ↓
+Container
+FastAPI:8000
+
+Host and container ports can be different.
+
+Q: Does EXPOSE 8000 make the container accessible from 
+your browser?
+
+Correct answer:
+No. EXPOSE only documents the port used by the 
+application. To make it accessible, you must publish 
+the port using docker run -p host_port:container_port.
+
+=================================================================================================
+
+ENV (Environment Variables)
+
+ENV sets environment variables inside the Docker image 
+or container. Think of an environment variable as a 
+named configuration value that your application can 
+read.
+
+Why Use Environment Variables?
+Imagine your application:
+
+import os
+PORT = os.getenv("PORT")
+print(PORT)
+
+Without ENV:
+PORT
+↓
+None
+
+With:
+ENV PORT=8000
+Output:
+8000
+
+Basic Syntax
+ENV KEY=value
+
+Example: 
+ENV PORT=8000
+
+or
+
+ENV APP_NAME=FastAPI
+
+Multiple variables:
+ENV PORT=8000 \
+    HOST=0.0.0.0 \
+    DEBUG=False
+
+Overriding ENV at Runtime
+docker run -e PORT=9000 myapi
+
+========================================================================================
+What is the purpose of ENV in Docker?
+
+ENV defines environment variables that are available 
+inside the image and running containers. Applications 
+use them for configurable settings such as ports, 
+database URLs, model paths, or feature flags. They 
+can also be overridden at runtime using docker run -e.
+
+
+========================================================================================
+
+ARG (Build-Time Variables)
+
+ARG = Build Time
+ENV = Run Time (and also available during build after it's defined)
+
+ARG defines a variable that exists only while the image is being built.
+
+ARG PYTHON_VERSION=3.12
+
+Why Use ARG?
+Imagine you want to build the same Dockerfile with different Python versions.
+Instead of writing:
+FROM python:3.12
+
+you can write:
+ARG PYTHON_VERSION=3.12
+FROM python:${PYTHON_VERSION}
+
+Now you can choose the version at build time.
+
+Can Your Application Read ARG?
+Suppose:
+ARG PORT=8000
+
+Python:
+import os
+print(os.getenv("PORT"))
+
+Output:
+None
+
+Why?
+Because ARG is not automatically available inside the 
+running container. It disappears after the image is 
+built.
+
+What is the difference between ARG and ENV?
+ARG defines variables used only during image build.
+They are passed using --build-arg and are not 
+automatically available in running containers.
+
+ENV defines environment variables that are available 
+inside the running container and can be overridden 
+with docker run -e.
+
+Combining ARG and ENV
+Sometimes you want a build-time value to become a 
+runtime environment variable.
+
+Example:
+ARG APP_VERSION=1.0
+ENV APP_VERSION=${APP_VERSION}
+
+Build:
+docker build \
+  --build-arg APP_VERSION=2.0 \
+  -t myapp .
+
+Inside the running container: APP_VERSION = 2.0
+This is a common production pattern.
+
+=================================================================
+
+.dockerignore
+
+It makes your builds:
+
+✅ Faster
+✅ Smaller
+✅ More secure
+
+Why Do We Need .dockerignore?
+Suppose your project looks like this:
+
+ML_Project/
+├── app.py
+├── requirements.txt
+├── Dockerfile
+├── model.pkl
+├── .git/
+├── .venv/
+├── __pycache__/
+├── logs/
+└── dataset/
+    └── train.csv (5 GB)
+
+Your Dockerfile contains: COPY . .
+
+Without .dockerignore, Docker sends everything in the 
+build context to the Docker daemon:
+
+app.py               ✅
+requirements.txt     ✅
+Dockerfile           ✅
+model.pkl            ✅
+.git                 ❌ (usually unnecessary)
+.venv                ❌
+__pycache__          ❌
+logs                 ❌
+dataset (5 GB)       ❌
+
+Even if your Dockerfile never uses those files, 
+Docker still spends time sending them.
+
+What Is .dockerignore?
+It works like .gitignore.
+
+Create a file named:
+.dockerignore
+
+Example:
+.venv
+__pycache__/
+.git
+logs/
+*.log
+
+Now Docker ignores those files when building.
+
+Why do we use .dockerignore?
+
+.dockerignore excludes unnecessary files and 
+directories from the Docker build context. This 
+reduces build time, decreases image size, avoids 
+accidentally including sensitive or irrelevant files, 
+and improves Docker layer caching.
+
+=============================================================================================
+
+Multi-stage Builds
+Use multi-stage builds to create smaller, cleaner, 
+and more secure Docker images.
+
+Normal Build
+Docker Image
+
+Python
+Git
+gcc
+make
+Debug Tools
+Source Code
+Dependencies
+
+Problems:
+❌ Larger image
+❌ Slower deployment
+❌ Larger attack surface
+❌ More vulnerabilities
+
+Basic Syntax
+FROM python:3.12 AS builder
+# Build steps
+FROM python:3.12-slim
+# Copy required files from builder
+COPY --from=builder ...
+
+Notice:
+AS builder
+This gives the first stage a name.
+
+
+Understanding COPY --from
+This is the heart of multi-stage builds.
+
+COPY --from=builder /app .
+
+Means:
+Builder Stage
+/app
+ ├── app.py
+ ├── requirements.txt
+ └── ...
+
+        │
+        ▼
+
+Final Image
+/app
+
+Instead of copying from your laptop, Docker copies 
+between build stages.
+
+
+Why do we use multi-stage builds?
+
+Multi-stage builds separate the build environment 
+from the runtime environment. The first stage 
+installs or builds everything needed, while the 
+final stage copies only the required artifacts. 
+This reduces image size, improves security, speeds 
+up deployment, and removes unnecessary tools from 
+the production image.

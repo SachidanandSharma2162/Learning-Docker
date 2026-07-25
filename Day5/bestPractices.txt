@@ -1,0 +1,139 @@
+Rule 1: Choose the Right Base Image
+FROM python:3.12
+This image contains:
+Python
+Linux
+Documentation
+Development tools
+Extra packages
+Image size (approx.): 400–500 MB
+
+FROM python:3.12-slim
+Python
+Minimal Debian
+Image size: ~50–80 MB Much smaller.
+
+FROM python:3.12-alpine
+~20 MB
+
+But beware: Many Python libraries (NumPy, Pandas.
+TensorFlow, PyTorch, OpenCV) may require additional 
+compilation or fail because Alpine uses musl libc 
+instead of glibc.
+
+For ML applications: Prefer python:3.12-slim
+
+Rule 2: Maximize Docker Cache
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+
+FROM            ✅ Cached
+WORKDIR         ✅ Cached
+COPY requirements.txt ✅ Cached
+RUN pip install ✅ Cached
+COPY . .        🔄 Rebuild only
+
+Rule 3: Always Use .dockerignore
+
+Rule 4: Combine RUN Instructions
+
+RUN apt-get update
+RUN apt-get install -y git
+RUN apt-get install -y curl
+
+Three layers.
+
+✅ Better
+RUN apt-get update && \
+    apt-get install -y git curl
+
+Rule 5: Clean Package Manager Cache
+
+A common mistake:
+RUN apt-get update && \
+    apt-get install -y git
+
+The package cache remains inside the image.
+
+Better:
+RUN apt-get update && \
+    apt-get install -y git && \
+    rm -rf /var/lib/apt/lists/*
+
+After installation, package indexes are no longer 
+needed. Result: Smaller image
+
+Rule 6: Don't Run as Root
+By default:
+FROM python:3.12-slim
+
+runs as:
+root
+Not ideal for production.
+
+Professional:
+RUN useradd -m appuser
+USER appuser
+
+Now:
+Container
+User = appuser
+If the application is compromised, it has fewer 
+privileges.
+
+
+Rule 7: Use --no-cache-dir with pip
+
+Instead of: RUN pip install -r requirements.txt
+
+Use: RUN pip install --no-cache-dir -r requirements.txt
+
+Why?
+
+Pip normally stores downloaded wheels in a cache. For 
+Docker images, that cache is usually unnecessary and 
+increases image size.
+
+Rule 8: Don't Store Secrets in Dockerfiles
+ENV OPENAI_API_KEY=sk-xxxxxxxx
+
+docker run -e OPENAI_API_KEY=your_key myapp
+
+Rule 9: Use Exec Form for CMD
+
+❌ Avoid:
+CMD python app.py
+✅ Better:
+CMD ["python", "app.py"]
+
+Rule 10: Expose Only Required Ports
+Rule 11: Use Multi-stage Builds for Production
+
+======================================================================================================
+Q1: Why should requirements.txt be copied before the 
+rest of the application?
+
+Answer:
+Because dependencies change less frequently than 
+application code. Copying requirements.txt first 
+allows Docker to reuse the cached dependency 
+installation layer, making rebuilds much faster when 
+only source code changes.
+
+Q2: Why use python:3.12-slim instead of python:3.12?
+
+Answer:
+The slim image is significantly smaller while still 
+including what's needed to run most Python 
+applications. Smaller images build, transfer, and 
+start faster and reduce the attack surface.
+
+Q3: Why is running as a non-root user recommended?
+
+Answer:
+It follows the principle of least privilege. If the 
+application is compromised, the attacker has fewer 
+permissions inside the container, improving security.
